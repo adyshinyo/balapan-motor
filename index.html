@@ -10,10 +10,10 @@ h1{margin:2px 0 6px;font-size:clamp(18px,4vw,28px)}h1 span{color:#ffd23f}
 canvas{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px 34px #000a;background:#3f7a2e;touch-action:none}
 #hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-weight:800;font-size:clamp(11px,2.4vw,16px);text-shadow:0 1px 3px #000;flex-wrap:wrap}
 .pill{background:#0009;border:1px solid #fff3;border-radius:999px;padding:4px 10px}
-#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:7px;background:#000c;border-radius:14px;padding:12px;text-align:center;overflow-y:auto}
+#overlay{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;gap:7px;background:#000c;border-radius:14px;padding:12px;text-align:center;overflow-y:auto}
 #overlay h2{margin:0;font-size:clamp(19px,4vw,30px)}#overlay p{margin:0;color:#e8f5e0;font-size:13px;max-width:760px}
 .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.card{background:#1d3a1a;border:2px solid #ffffff33;color:#fff;border-radius:11px;padding:6px 8px;cursor:pointer;font:inherit;font-weight:700;font-size:12px;min-width:86px}
+.card{border-radius:999px;background:#1d3a1a;border:2px solid #ffffff33;color:#fff;border-radius:11px;padding:6px 8px;cursor:pointer;font:inherit;font-weight:700;font-size:12px;min-width:86px}
 .card small{display:block;font-weight:500;color:#cfe8c0;margin-top:2px;line-height:1.3}
 .card.sel{border-color:#ffd23f;background:#33531f;box-shadow:0 0 0 2px #ffd23f66}
 .card img{width:36px;height:40px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 3px;border:2px solid #fff8}
@@ -31,29 +31,38 @@ canvas{width:100%;height:auto;display:block;border-radius:14px;box-shadow:0 10px
 footer{margin-top:7px;color:#b9d6a6;font-size:13px;text-align:center;max-width:900px;line-height:1.5}
 kbd{background:#0008;border:1px solid #fff4;border-bottom-width:3px;border-radius:5px;padding:0 5px}
 .pips{letter-spacing:2px;color:#ffd23f}
+#start{background:rgba(255,210,63,.9)}
+#scorePanel{display:none;background:rgba(8,20,30,.88);border:2px solid #ffd23f;border-radius:26px;padding:10px 26px}
+#scorePanel .big{font-size:42px;font-weight:900;color:#ffd23f;line-height:1}
+#menuBtn{background:#74c0fc;color:#06283d;border:0;border-radius:999px;padding:12px 26px;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
+.modeCard{min-width:170px;padding:10px 16px}
+#nitroFab{opacity:.88}
+@media (orientation:landscape) and (max-height:640px){body{padding:0}h1,footer,#musicBtn,#apkDownload,#apkMsg,#rotate{display:none!important}#wrap{width:100vw}canvas{width:100vw;height:100dvh;border-radius:0}#overlay{border-radius:0;background:rgba(0,0,0,.72)}}
 </style></head><body>
 <h1>🏍️ BALAPAN <span>MOTOR</span> HORIZONTAL</h1>
 <div id="rotate">📱 Putar HP jadi horizontal (landscape) biar track-nya enak, bos!</div>
 <div id="wrap">
 <canvas id="game" width="960" height="540" aria-label="Game balapan motor horizontal"></canvas>
-<div id="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">🛣️ <span id="dist">0</span> m</div><div class="pill">❤️ <span id="lives">3</span></div><div class="pill">🪙 <span id="wallet">0</span></div><div class="pill"><span id="speed">0</span> km/j</div></div>
+<div id="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">🛣️ <span id="dist">0</span> m</div><div class="pill">❤️ <span id="lives">3</span></div><div class="pill">🪙 <span id="wallet">0</span></div><div class="pill"><span id="speed">0</span> km/j</div><div class="pill" id="timerPill" style="display:none">⏰ <span id="timer">90</span></div></div>
 <div id="overlay">
 <h2 id="ovTitle">Siap Balapan Horizontal?</h2>
 <p id="ovText">Track mendatar kiri→kanan. Geser jari ke atas/bawah buat pindah jalur, salip kendaraan, ambil koin buat upgrade di bengkel. Zona berubah tiap 800 m, hindari ayam nyebrang! 🐔</p>
+<div id="scorePanel"><div style="font-size:12px;letter-spacing:2px">SKOR AKHIR</div><div class="big" id="finalScore">0</div><div id="finalStats" style="font-weight:700"></div></div>
+<div class="row"><button id="start">🏁 GAS!</button><button id="menuBtn" style="display:none">🏠 MENU</button></div>
+<div class="lbl">Mode</div><div class="row" id="modes"></div>
 <div class="lbl">Pembalap</div><div class="row" id="riders"></div>
 <div class="lbl">Motor dasar</div><div class="row" id="bikes"></div>
 <div class="lbl">🔧 Bengkel — ganti bodi (gratis, banyak pilihan)</div><div class="row" id="bodies"></div>
 <div class="lbl">🎨 Warna bodi (gratis)</div><div class="row" id="colors"></div>
 <div class="lbl">⬆️ Upgrade pakai koin balapan · 🪙 <span id="wallet2">0</span></div><div class="row" id="upgrades"></div>
 <div id="statLine" style="font-weight:800;color:#ffe8a3;font-size:13px"></div>
-<button id="start">🏁 GAS!</button>
 </div>
 <button id="pauseBtn" aria-label="Jeda">⏸️</button>
 <div id="steerHint">👆 geser atas/bawah buat pindah jalur</div>
 <button id="nitroFab" aria-label="Nitro">🔥<br>NITRO<small>tahan / 2 jari</small></button>
 </div>
 <button id="musicBtn" class="card" style="margin-top:8px">🎸 Musik Rock: MATI</button>
-<a id="apkDownload" class="card" href="balapan-motor.apk.b64.txt" download="balapan-motor.apk" style="margin-top:8px;display:inline-block;text-decoration:none;background:#2f9e44;border-color:#ffd23f;font-size:15px;padding:10px 18px">📥 Download APK Android (v3.0)</a>
+<a id="apkDownload" class="card" href="balapan-motor.apk.b64.txt" download="balapan-motor.apk" style="margin-top:8px;display:inline-block;text-decoration:none;background:#2f9e44;border-color:#ffd23f;font-size:15px;padding:10px 18px">📥 Download APK Android (v4.0)</a>
 <div id="apkMsg" style="font-size:12px;color:#b9d6a6;margin-top:4px"></div>
 <footer>📱 <b>Geser jari atas/bawah</b> pindah jalur · <b>tahan 🔥</b> pojok kanan bawah / jari kedua / ketuk 2× = nitro. Keyboard: <kbd>↑</kbd><kbd>↓</kbd> jalur · <kbd>→</kbd> gas · <kbd>←</kbd> rem · <kbd>Shift</kbd> nitro · <kbd>P</kbd> jeda.</footer>
 
@@ -120,6 +129,7 @@ const L=(()=>{
   {id:"sawah",name:"🌾 Sawah Hijau",sky:"#79b7e8",far:"#4c9433",side:"#57a83c",side2:"#3c7a29",water:"#8fd0e8",road:"#3a3f44"},
   {id:"kota",name:"🏙️ Pasar & Kota",sky:"#a8c6e0",far:"#8a7f72",side:"#a89a86",side2:"#6e6255",water:"#c9bda6",road:"#33373d"},
   {id:"senja",name:"🌅 Senja Pantai",sky:"#f2a65a",far:"#d19a4a",side:"#e9c46a",side2:"#d19a4a",water:"#2a9d8f",road:"#403a3a"},
+  {id:"cirebon",name:"🌙 Cirebon Malam",sky:"#101a38",far:"#24304f",side:"#2b3350",side2:"#1a2138",water:"#3a4a75",road:"#252a33"},
   {id:"malam",name:"🌃 Malam Neon",sky:"#141b33",far:"#1d2748",side:"#1d2748",side2:"#10162b",water:"#27406e",road:"#22262e"}];
  const zoneForDist=d=>ZONES[Math.floor(d/800)%ZONES.length];
  const PICKUPS={nitro:{id:"nitro",emoji:"⛽",label:"Nitro penuh!"},shield:{id:"shield",emoji:"🛡️",label:"Perisai aktif!"},
@@ -200,13 +210,18 @@ function refreshCards(){
    saveGarage();beep(1046,.18,"square");refreshCards();drawScene();}};
   ue.appendChild(b);}
  $("wallet").textContent=garage.wallet;$("wallet2").textContent=garage.wallet;
+ const me=$("modes");me.innerHTML="";
+ for(const m of[{id:"bebas",name:"🏍️ Balapan Bebas",desc:"Skor setinggi-tingginya"},{id:"waktu",name:"⏰ Tantangan Waktu",desc:"2.500 m dalam 90 detik!"}]){
+  const b=document.createElement("button");b.className="card modeCard"+(S.gameMode===m.id?" sel":"");
+  b.innerHTML=m.name+"<small>"+m.desc+"</small>";
+  b.onclick=()=>{S.gameMode=m.id;beep(880,.1,"square");refreshCards();drawScene();};me.appendChild(b);}
  const e=effBike();
  $("statLine").textContent=`🏍️ ${L.BIKES[selBike].name} · bodi ${L.BODIES[garage.body].name} · warna ${(L.COLORS.find(c=>c.id===garage.color)||{}).name} · top speed ${e.maxSpeed} km/j · handling ${e.steer} · nyawa ${e.lives} · koin ${e.coinValue}/koin`;}
 const S={mode:"menu",y:L.laneY(1),vy:0,lean:0,targetY:null,speed:0,score:0,dist:0,lives:3,coins:0,
  nitro:70,inv:0,scroll:0,totalScroll:0,vehicles:[],coinList:[],pickups:[],hazards:[],particles:[],popups:[],
  spawnT:0,coinT:1.2,pickupT:6,hazardT:4,shake:0,level:1,msg:"",msgT:0,combo:0,comboT:0,mult:1,
  shield:false,magnetT:0,doubleT:0,nitroLatch:false,nitroHeld:false,missionIdx:0,missionProg:0,
- zoneId:"sawah",countdown:0,time:0,wheel:0,best:+(localStorage.getItem("balapanBest")||0)};
+ zoneId:"sawah",countdown:0,time:0,wheel:0,gameMode:"bebas",timeLeft:90,weather:"cerah",weatherT:14,crashT:0,celebT:0,confetti:[],won:false,phrase:"",best:+(localStorage.getItem("balapanBest")||0)};
 function popup(x,y,text,color="#ffd23f"){S.popups.push({x,y,text,color,t:1.1});}
 function burst(x,y,color,n=10,spd=130){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=spd*(.3+Math.random());
  S.particles.push({x,y,vx:Math.cos(a)*v-70,vy:Math.sin(a)*v,t:.55,color,r:2+Math.random()*3});}}
@@ -218,6 +233,8 @@ function missionAdd(id,amt){if(mission().id!==id||S.mode!=="play")return;S.missi
   S.missionIdx++;S.missionProg=0;}}
 function addCombo(x,y){S.combo++;S.comboT=4;const m=L.comboMultiplier(S.combo);
  if(m>S.mult){S.mult=m;popup(x,y-40,"COMBO ×"+m+" 🔥","#ff922b");beep(880+m*110,.15,"square");}}
+const PHRASES={cakil:["Gas terus, bos!","Cakil juara!"],hitam:["Mantap, gas pol!","Menang, bos!"],abu:["Santai tapi sampai!","Keren, juara!"],selamet:["Alhamdulillah, menang!","Selamet sampai tujuan!"]};
+function speak(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang="id-ID";u.rate=1.05;u.pitch=selRider==="abu"?.8:1.1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
 const keys={};let audio=null;
 function beep(f,d=.12,type="sine",g=.12){try{
  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
@@ -256,9 +273,11 @@ function reset(){const bike=effBike();
  Object.assign(S,{mode:"play",y:L.laneY(1),vy:0,lean:0,targetY:null,speed:0,score:0,dist:0,lives:bike.lives,
   coins:0,nitro:bike.nitroCap*.7,inv:0,vehicles:[],coinList:[],pickups:[],hazards:[],particles:[],popups:[],
   spawnT:2.4,coinT:2,pickupT:7,hazardT:5,shake:0,level:1,msg:"",msgT:0,combo:0,comboT:0,mult:1,
-  shield:false,magnetT:0,doubleT:0,nitroLatch:false,missionIdx:0,missionProg:0,zoneId:"sawah",countdown:3.2,time:0});
- flash("🎯 Misi: "+mission().text);$("overlay").style.display="none";}
-$("start").onclick=()=>{beep(660,.15,"square");Rock.startIfOff();
+  shield:false,magnetT:0,doubleT:0,nitroLatch:false,nitroHeld:false,missionIdx:0,missionProg:0,zoneId:"sawah",countdown:3.2,time:0,scroll:0,totalScroll:0,wheel:0,msgT:0,timeLeft:90,weather:"cerah",weatherT:16,crashT:0,celebT:0,confetti:[],won:false});
+ for(const k in keys)delete keys[k];pointers.clear();fab.classList.remove("on");hud();
+ flash(S.gameMode==="waktu"?"⏰ 2.500 m dalam 90 detik!":"🎯 Misi: "+mission().text);$("overlay").style.display="none";$("scorePanel").style.display="none";$("menuBtn").style.display="none";$("timerPill").style.display=S.gameMode==="waktu"?"":"none";}
+$("menuBtn").onclick=()=>{S.mode="menu";$("scorePanel").style.display="none";$("menuBtn").style.display="none";showOverlay("Siap Balapan Horizontal?","Pilih mode, pembalap & motor, terus GAS!");};
+$("start").onclick=()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("landscape").catch(()=>{})}catch(e){}try{const fs=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(fs&&fs.catch)fs.catch(()=>{})}catch(e){}beep(660,.15,"square");Rock.startIfOff();
  $("musicBtn").textContent="🎸 Musik Rock: NYALA";reset();};
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
  if(["arrowleft","arrowright","arrowup","arrowdown"," "].includes(e.key.toLowerCase()))e.preventDefault();
@@ -303,16 +322,54 @@ function engineSound(){try{audio=audio||new(window.AudioContext||window.webkitAu
  engineOsc.frequency.setTargetAtTime(52+S.speed*.85+(nitroWanted()?26:0),audio.currentTime,.06);
  engineGain.gain.setTargetAtTime(S.mode==="play"?.028:0,audio.currentTime,.09);}catch(e){}}
 function showOverlay(title,text){$("ovTitle").textContent=title;$("ovText").textContent=text;
- $("start").textContent=S.mode==="over"?"🔁 BALAPAN LAGI":"🏁 GAS!";refreshCards();
+ $("start").textContent=S.mode==="over"?"🔁 BALAPAN LAGI — PEMAIN BERIKUTNYA":"🏁 GAS!";refreshCards();
  $("overlay").style.display="flex";}
 function flash(msg){S.msg=msg;S.msgT=1.4;}
+function finish(won,title){
+ S.mode="over";S.won=won;S.celebT=won?3:0;S.nitroLatch=false;S.nitroHeld=false;
+ for(const k in keys)delete keys[k];pointers.clear();fab.classList.remove("on");
+ const isBest=S.score>S.best;if(isBest){S.best=S.score;try{localStorage.setItem("balapanBest",S.best)}catch(e){}}
+ saveGarage();hud();
+ if(won){S.phrase=PHRASES[selRider][Math.floor(Math.random()*2)];speak(S.phrase);
+  for(let i=0;i<90;i++)S.confetti.push({x:Math.random()*L.W,y:-20-Math.random()*220,vx:(Math.random()-.5)*70,vy:90+Math.random()*130,r:Math.random()*6.28,c:["#ffd23f","#ff6b6b","#51cf66","#74c0fc","#e599f7"][i%5]});
+  beep(880,.2,"square");setTimeout(()=>beep(1174,.25,"square"),160);setTimeout(()=>beep(1568,.35,"square"),330);}
+ showOverlay(title,(won?"🎉 \""+S.phrase+"\" ":"")+(isBest?"🏆 REKOR BARU!":"Rekor "+S.best)+" · Pemain berikutnya tekan MAIN LAGI!");
+ $("finalScore").textContent=S.score;
+ $("finalStats").textContent="🛣️ "+Math.round(S.dist)+" m · 🪙 "+S.coins+" · "+L.RIDERS[selRider].name;
+ $("scorePanel").style.display="block";$("menuBtn").style.display="";
+ $("start").textContent="🔁 MAIN LAGI — PEMAIN BERIKUTNYA";}
 function update(dt){
  for(const pt of S.particles){pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.t-=dt;}
  S.particles=S.particles.filter(pt=>pt.t>0);
+ if(S.weather==="hujan"){ctx.strokeStyle="#a5d8ff99";ctx.lineWidth=2;ctx.lineCap="round";
+  for(let i=0;i<70;i++){const x=(i*61+(S.time*620)%61)%L.W,y=(i*47+(S.time*760)%L.H)%L.H;
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+17);ctx.stroke();}
+  ctx.fillStyle="#74c0fc22";ctx.fillRect(0,L.ROAD_T,L.W,L.ROAD_B-L.ROAD_T);}
+ if(S.weather==="kabut"){const fg=ctx.createLinearGradient(0,0,L.W,0);
+  fg.addColorStop(0,"#e9ecef18");fg.addColorStop(.65,"#e9ecef55");fg.addColorStop(1,"#e9ecefdd");
+  ctx.fillStyle=fg;ctx.fillRect(0,0,L.W,L.H);}
+ for(const c of S.confetti){ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.r);
+  ctx.fillStyle=c.c;ctx.fillRect(-5,-3,10,6);ctx.restore();}
+ if(S.mode==="over"&&S.won){ctx.font="900 25px system-ui";ctx.textAlign="center";
+  ctx.fillStyle="#000a";ctx.fillText("🎉 "+S.phrase,L.W/2+2,66);
+  ctx.fillStyle="#ffd23f";ctx.fillText("🎉 "+S.phrase,L.W/2,64);}
  for(const pp of S.popups){pp.y-=46*dt;pp.t-=dt;}
  S.popups=S.popups.filter(pp=>pp.t>0);engineSound();
+ for(const c of S.confetti){c.x+=c.vx*dt;c.y+=c.vy*dt;c.r+=dt*5;}
+ S.confetti=S.confetti.filter(c=>c.y<L.H+30);
+ if(S.mode==="crash"){S.crashT+=dt;S.speed=Math.max(0,S.speed-160*dt);
+  S.scroll=(S.scroll+S.speed*3.4*dt)%110;S.totalScroll+=S.speed*3.4*dt;S.wheel+=S.speed*dt*.05;
+  if(Math.random()<.7)S.particles.push({x:L.PLAYER_X+(Math.random()-.5)*90,y:S.y+26,vx:-60-Math.random()*90,vy:-Math.random()*50,t:.6,color:"#ced4da",r:3});
+  if(S.crashT>1.7)finish(false,"💥 Jatuh! Balapan Selesai");
+  hud();return;}
  if(S.mode!=="play")return;
  const bike=effBike();S.time+=dt;
+ S.weatherT-=dt;if(S.weatherT<=0){S.weatherT=15+Math.random()*12;
+  S.weather=["cerah","hujan","kabut","cerah"][Math.floor(Math.random()*4)];
+  flash(S.weather==="hujan"?"🌧️ Hujan! Jalan licin":S.weather==="kabut"?"🌫️ Kabut tebal!":"☀️ Cerah lagi");}
+ if(S.gameMode==="waktu"&&S.countdown<=0){S.timeLeft-=dt;
+  if(S.dist>=2500){S.score+=Math.round(S.timeLeft)*20;finish(true,"🏆 Tantangan Berhasil!");return;}
+  if(S.timeLeft<=0){finish(false,"⏰ Waktu Habis!");return;}}
  if(S.countdown>0){S.countdown-=dt;S.speed=Math.min(72,S.speed+46*dt);
   S.scroll=(S.scroll+S.speed*3.4*dt)%110;S.totalScroll+=S.speed*3.4*dt;S.wheel+=S.speed*dt*.09;
   if(S.countdown<=0){flash("🏁 GO!");beep(1180,.25,"square");}hud();return;}
@@ -331,7 +388,7 @@ function update(dt){
  const keyDir=((keys["arrowup"]||keys["w"])?-1:0)+((keys["arrowdown"]||keys["s"])?1:0);
  if(keyDir){targetVy=keyDir*bike.steer*(0.55+S.speed/bike.maxSpeed*0.65);S.targetY=null;}
  else if(S.targetY!==null)targetVy=L.clamp((S.targetY-S.y)*7.5,-660,660);
- const st=L.steerStep(S.y,S.vy,targetVy,dt);S.y=st.y;S.vy=st.vy;S.lean=st.lean;
+ const st=L.steerStep(S.y,S.vy,targetVy*(S.weather==="hujan"?.78:1),dt);S.y=st.y;S.vy=st.vy;S.lean=st.lean;
  if(onShoulder&&S.speed>60&&Math.random()<.5)
   S.particles.push({x:L.PLAYER_X-40,y:S.y+24,vx:-90-Math.random()*70,vy:(Math.random()-.5)*50,t:.5,
    color:bike.shoulderOk?"#a9e34b":"#c9a86a",r:3});
@@ -364,14 +421,9 @@ function update(dt){
    burst(L.PLAYER_X,S.y,"#74c0fc",18,170);beep(620,.2,"triangle");return;}
   S.lives--;S.inv=1.6;S.shake=1;S.speed=Math.max(26,S.speed*.35);S.combo=0;S.mult=1;S.nitroLatch=false;
   beep(130,.35,"sawtooth",.18);burst(L.PLAYER_X+30,S.y,"#ff6b6b",16,160);
-  if(S.lives<=0){S.mode="over";beep(220,.6,"triangle",.16);saveGarage();
-   const isBest=S.score>S.best;
-   if(isBest){S.best=S.score;localStorage.setItem("balapanBest",S.best);}
-   showOverlay("💥 Nabrak! Balapan Selesai",
-    `Skor ${S.score}${isBest?" 🏆 REKOR BARU!":" · rekor "+S.best} · jarak ${Math.round(S.dist)} m · koin ${S.coins} (dompet 🪙${garage.wallet}). `+
-    `${L.RIDERS[selRider].name} naik ${bike.name} bodi ${L.BODIES[garage.body].name}. Upgrade dulu di bengkel, terus coba lagi bos!`);}
+  if(S.lives<=0&&S.mode==="play"){S.mode="crash";S.crashT=0;beep(160,.5,"sawtooth",.18);burst(L.PLAYER_X,S.y,"#ffd43b",26,220);}
   else flash(label+" Nyawa sisa "+S.lives+" ❤️");};
- for(const v of S.vehicles){
+ for(const v of S.vehicles){if(S.mode!=="play")break;
   v.x-=(S.speed-v.ownSpeed)*3.4*dt;
   if(v.weave&&v.x>330&&v.x<880){v.weaveT-=dt;
    if(v.weaveT<=0){v.weaveT=2.4+Math.random()*3;
@@ -394,6 +446,7 @@ function update(dt){
    else if(hz.kind==="ayam"){flash("🐔 Ayamnya kabur! Hampir aja");beep(1500,.09,"square");S.inv=.5;}
    else hit("Nabrak kerucut!");}}
  S.hazards=S.hazards.filter(hz=>hz.x>-90&&hz.y>-90&&hz.y<L.H+90);
+ if(S.mode!=="play"){hud();return;} // skor final terkunci, tidak nambah sesudah layar akhir
  for(const c of S.coinList){c.x-=pxPerSec*dt;c.spin+=dt*7;
   if(S.magnetT>0&&Math.abs(c.x-L.PLAYER_X)<210&&Math.abs(c.y-S.y)<180){
    c.x+=(L.PLAYER_X-c.x)*Math.min(1,6*dt);c.y+=(S.y-c.y)*Math.min(1,6*dt);}
@@ -414,7 +467,7 @@ function update(dt){
  hud();}
 function hud(){$("score").textContent=S.score;$("dist").textContent=Math.round(S.dist);
  $("lives").textContent=Math.max(0,S.lives);$("speed").textContent=Math.round(S.speed);
- $("wallet").textContent=garage.wallet;}
+ $("wallet").textContent=garage.wallet;$("timer").textContent=Math.max(0,Math.ceil(S.timeLeft));}
 function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
 function drawBackground(){
  const z=L.zoneForDist(S.dist);
@@ -427,7 +480,15 @@ function drawBackground(){
  for(let i=-1;i<L.W/segW+1;i++){const x=i*segW-(S.totalScroll*.45%segW),idx=base+i;
   const rnd=n=>{const v=Math.sin(idx*127.1+n*311.7)*43758.5;return v-Math.floor(v);};
   ctx.fillStyle=z.far;
-  if(z.id==="kota"){const bh=38+rnd(1)*46;ctx.fillRect(x+8,L.ROAD_T-bh,54,bh);
+  if(z.id==="cirebon"){ // gapura keraton + mega mendung
+   ctx.fillStyle="#7a3b2e";ctx.fillRect(x+22,L.ROAD_T-40,13,40);ctx.fillRect(x+96,L.ROAD_T-40,13,40);
+   ctx.beginPath();ctx.moveTo(x+14,L.ROAD_T-40);ctx.lineTo(x+28,L.ROAD_T-62);ctx.lineTo(x+42,L.ROAD_T-40);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.moveTo(x+88,L.ROAD_T-40);ctx.lineTo(x+102,L.ROAD_T-62);ctx.lineTo(x+116,L.ROAD_T-40);ctx.closePath();ctx.fill();
+   ctx.strokeStyle="#4dabf7";ctx.lineWidth=4;ctx.lineCap="round";
+   for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x+58+k*4,26+k*13,15-k*3,Math.PI*.15,Math.PI*1.5);ctx.stroke();}
+   ctx.fillStyle="#ffe8a3";ctx.beginPath();ctx.arc(x+126,30,13,0,7);ctx.fill();
+   ctx.fillStyle=z.sky;ctx.beginPath();ctx.arc(x+132,26,11,0,7);ctx.fill();}
+  else if(z.id==="kota"){const bh=38+rnd(1)*46;ctx.fillRect(x+8,L.ROAD_T-bh,54,bh);
    ctx.fillStyle="#ffe8a3";for(let wy=0;wy<3;wy++)for(let wx=0;wx<3;wx++)
     if(rnd(wy*3+wx)>.4)ctx.fillRect(x+15+wx*16,L.ROAD_T-bh+8+wy*15,8,9);}
   else{ctx.beginPath();ctx.ellipse(x+70,L.ROAD_T+6,86,30+rnd(2)*22,0,Math.PI,0);ctx.fill();}}
@@ -529,7 +590,12 @@ function drawCoin(c){const sx=Math.abs(Math.cos(c.spin))*.85+.15;
  ctx.fillText("Rp",0,6);ctx.restore();}
 function drawPlayer(){
  const bike=effBike(),rider=L.RIDERS[selRider],col=bodyColor(),body=garage.body;
- ctx.save();ctx.translate(L.PLAYER_X,S.y);ctx.rotate((S.lean||0)*.06);
+ ctx.save();
+ const celeb=S.mode==="over"&&S.won?Math.abs(Math.sin(S.time*7))*26:0;
+ ctx.translate(L.PLAYER_X,S.y-celeb);
+ if(S.mode==="crash"){const t=Math.min(1,S.crashT*1.4);
+  ctx.rotate(-t*.85+Math.sin(S.crashT*9)*(1-t)*.18);ctx.translate(t*46,t*16);}
+ else ctx.rotate((S.lean||0)*.06+ (celeb?Math.sin(S.time*7)*.08:0));
  if(S.inv>0&&Math.floor(S.inv*10)%2===0)ctx.globalAlpha=.35;
  ctx.fillStyle="#0007";ctx.beginPath();ctx.ellipse(0,34,66,10,0,0,7);ctx.fill();
  if(nitroWanted()&&S.mode==="play"&&S.nitro>0&&S.countdown<=0){
@@ -669,7 +735,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(S.mode==="menu"||S.mode==="over"){S.scroll=(S.scroll+dt*150)%110;S.totalScroll+=dt*150;S.time+=dt;S.wheel+=dt*4;}
  update(dt);drawScene();requestAnimationFrame(frame);}
-refreshCards();hud();requestAnimationFrame(frame);
+refreshCards();hud();requestAnimationFrame(frame);window.__BM={S,reset,finish};
 </script>
 <script>
 (function(){
